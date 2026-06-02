@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Blog Editor - System Flowchart</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e1e4e8;
+      min-height: 100vh;
+    }
+    .header {
+      background: linear-gradient(135deg, #1a1b26 0%, #24283b 100%);
+      border-bottom: 1px solid #2d3148;
+      padding: 24px 40px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #7aa2f7, #bb9af7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .header p { color: #787c99; font-size: 14px; }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px 40px 0;
+      background: #0f1117;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 10px 20px;
+      border: 1px solid #2d3148;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: #1a1b26;
+      color: #787c99;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .tab:hover { color: #a9b1d6; background: #1f2033; }
+    .tab.active { background: #24283b; color: #7aa2f7; border-color: #3d4466; }
+    .diagram-container {
+      background: #1a1b26;
+      margin: 0 40px 40px;
+      border: 1px solid #2d3148;
+      border-radius: 0 0 12px 12px;
+      padding: 32px;
+      min-height: 500px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+    .diagram-section { display: none; width: 100%; }
+    .diagram-section.active { display: block; }
+    .mermaid { width: 100%; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 20px 40px 24px;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #787c99; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+    /* Meeting Points Panel */
+    .meeting-section {
+      margin: 0 40px 40px;
+      background: #1a1b26;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .meeting-header {
+      background: linear-gradient(135deg, #1a2744, #24283b);
+      padding: 20px 32px;
+      border-bottom: 1px solid #2d3148;
+    }
+    .meeting-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #7aa2f7;
+      margin-bottom: 4px;
+    }
+    .meeting-header p { color: #787c99; font-size: 13px; }
+    .meeting-points { padding: 24px 32px; display: grid; gap: 16px; }
+    .point {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 20px;
+      background: #0f1117;
+      border: 1px solid #2d3148;
+      border-radius: 10px;
+      transition: border-color 0.2s;
+    }
+    .point:hover { border-color: #3d4466; }
+    .point-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .point-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: #c0caf5; }
+    .point-body p { font-size: 13px; color: #787c99; line-height: 1.6; margin-bottom: 10px; }
+    .point-body ul { margin: 8px 0 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+    .point-body ul li {
+      font-size: 12px;
+      color: #565a6e;
+      padding: 6px 10px;
+      background: #1a1b26;
+      border-radius: 6px;
+      border-left: 3px solid #2d3148;
+      line-height: 1.5;
+    }
+    .point-body ul li strong { color: #a9b1d6; font-weight: 600; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>AI Blog Editor — Full System Architecture</h1>
+    <p>5 diagrams covering every flow + 7 key meeting talking points</p>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#7aa2f7"></div> Google Apps Script (Frontend)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9ece6a"></div> Backend / API</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#bb9af7"></div> AI Models</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e0af68"></div> Storage / Data</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f7768e"></div> Human Action</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff9e64"></div> Client Suggestion</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('full', event)">Full System Flow</div>
+    <div class="tab" onclick="showTab('pipeline', event)">8-Node AI Pipeline</div>
+    <div class="tab" onclick="showTab('suggestions', event)">Client Suggestions</div>
+    <div class="tab" onclick="showTab('followup', event)">Follow-Up Detection</div>
+    <div class="tab" onclick="showTab('learning', event)">Style Learning Loop</div>
+  </div>
+
+  <div class="diagram-container">
+
+    <!-- TAB 1: Full System Flow -->
+    <div id="full" class="diagram-section active">
+      <div class="mermaid">
+flowchart TD
+    subgraph GAS["Google Apps Script (Code.gs)"]
+        A["Editor opens Google Doc"]:::frontend
+        B["AI Blog Editor Menu"]:::frontend
+        C{"Which action?"}:::frontend
+        D["Drive API v3:\nFetch comments + replies"]:::frontend
+        E["analyzeThread_():\nDetect follow-ups\nBuild conversation history"]:::frontend
+        F{"Needs processing?"}:::frontend
+        CS["Docs API v1:\nFetch doc with\nSUGGESTIONS_INLINE"]:::suggestion
+        CD["detectDocSuggestions_():\nWalk paragraphs\nPair deleted/inserted text"]:::suggestion
+    end
+
+    subgraph BACKEND["Node.js Backend (Fastify + LangGraph)"]
+        G["POST /rewrite\n+ Bearer auth check"]:::backend
+        H["8-Node LangGraph\nWorkflow Pipeline"]:::backend
+        I["Return suggestion\n+ judge scores"]:::backend
+    end
+
+    subgraph REPLY["Post Output"]
+        J["Drive API v3:\nPost 🤖 AI Suggestion\nas comment reply"]:::frontend
+        JC["Drive API v3:\nPost 🤖 AI Suggestion\n(suggestion validation)\nas new unanchored comment"]:::suggestion
+        K["Google Sheet:\nLog interaction\n(auto-created)"]:::storage
+    end
+
+    subgraph LEARNING["Human Approval Loop"]
+        L["Human reviews Google Sheet"]:::human
+        M{"Approval column?"}:::human
+        N["APPROVED"]:::human
+        O["REJECTED"]:::human
+        P["Menu: Sync Approved Styles"]:::frontend
+        Q["POST /approve-style\nEmbed + classify intent"]:::backend
+        R[("style.db\nSQLite + vectors")]:::storage
+        S["Marked as synced"]:::storage
+    end
+
+    A --> B --> C
+    C -- "Process Doc/Folder" --> D --> E --> F
+    C -- "Process Client Suggestions" --> CS --> CD
+    F -- "Yes (new or follow-up)" --> G
+    F -- "No (AI already replied)" --> SKIP["Skip"]:::skip
+    CD -- "Per suggestion" --> G
+    G --> H --> I
+    I --> J & JC
+    J & JC --> K --> L --> M
+    M -- "Good" --> N --> P
+    M -- "Bad" --> O --> P
+    P -- "Approved" --> Q --> R
+    P -- "Rejected" --> S
+    R -. "Few-shot examples" .-> H
+
+    classDef frontend fill:#1a2744,stroke:#7aa2f7,color:#c0caf5
+    classDef backend fill:#1a2e1a,stroke:#9ece6a,color:#c0caf5
+    classDef ai fill:#2a1a3e,stroke:#bb9af7,color:#c0caf5
+    classDef storage fill:#2e2a1a,stroke:#e0af68,color:#c0caf5
+    classDef human fill:#2e1a1a,stroke:#f7768e,color:#c0caf5
+    classDef suggestion fill:#2e1e0a,stroke:#ff9e64,color:#c0caf5
+    classDef skip fill:#1a1b26,stroke:#565a6e,color:#565a6e
+      </div>
+    </div>
+
+    <!-- TAB 2: 8-Node Pipeline -->
+    <div id="pipeline" class="diagram-section">
+      <div class="mermaid">
+flowchart TD
+    START(["POST /rewrite received\noriginalText + editorComment\n+ conversationHistory"]):::backend
+
+    subgraph PIPELINE["8-Node LangGraph Workflow"]
+        direction TB
+        N1["1. analyzeIntent\nGemini\n─────────────\nExtract intent tags:\ntone · clarity · brevity\ngrammar · seo · structure"]:::ai
+        N2["2. safetyGate\nGemini\n─────────────\nExtract locked facts &\nmust-not-change terms"]:::ai
+        N3["3. styleRetrieve\nSQLite Vector DB\n─────────────\nTop 3 similar approved\nexamples by cosine similarity"]:::storage
+        N4["4. rewrite\nGemini (+ OpenRouter fallback)\n─────────────\nDraft rewrite using:\n• intents • locked facts\n• style examples\n• conversation history"]:::ai
+
+        subgraph VALIDATE["5. validate — 3 parallel checks"]
+            V1["Meaning\nPreserved?\nGemini"]:::ai
+            V2["Instruction\nFollowed?\nGemini"]:::ai
+            V3["SEO Keywords\nPresent?\nGemini"]:::ai
+        end
+
+        N5{"All 3\nvalidators\npass?"}:::backend
+        N6["6. controlledRewrite\nGemini\n─────────────\nFix specific failures\n(1 retry only)"]:::ai
+        N7["7. judge\nOpenRouter (independent model)\n─────────────\nScore: meaning · instruction\nsafety · SEO · confidence"]:::ai
+        N8["8. decide\nLogic only\n─────────────\nFormat final response\nAdd warnings if needed"]:::backend
+    end
+
+    RESULT(["Return:\nsuggestion text\n+ judge scores\n+ trace metadata"]):::backend
+
+    START --> N1 --> N2 --> N3 --> N4 --> VALIDATE
+    V1 & V2 & V3 --> N5
+    N5 -- "All PASS" --> N7
+    N5 -- "Any FAIL (first time)" --> N6 --> N7
+    N7 --> N8 --> RESULT
+
+    classDef frontend fill:#1a2744,stroke:#7aa2f7,color:#c0caf5
+    classDef backend fill:#1a2e1a,stroke:#9ece6a,color:#c0caf5
+    classDef ai fill:#2a1a3e,stroke:#bb9af7,color:#c0caf5
+    classDef storage fill:#2e2a1a,stroke:#e0af68,color:#c0caf5
+      </div>
+    </div>
+
+    <!-- TAB 3: Client Suggestions -->
+    <div id="suggestions" class="diagram-section">
+      <div class="mermaid">
+flowchart TD
+    subgraph CLIENT["Client Side (Google Docs)"]
+        A["Client switches to\nSuggesting Mode\nin Google Docs"]:::suggestion
+        B["Client replaces words\ne.g. 'without conscious'\n→ 'with conscious'"]:::suggestion
+        C["Tracked change saved\nas pending suggestion\n(visible as coloured text)"]:::suggestion
+    end
+
+    subgraph GAS["Google Apps Script"]
+        D["Editor clicks:\nAI Blog Editor →\nProcess Client Suggestions"]:::frontend
+        E["Docs.Documents.get(docId,\n{suggestionsViewMode:\n'SUGGESTIONS_INLINE'})"]:::frontend
+        F["detectDocSuggestions_()\nWalk all paragraphs\nLook for suggestedDeletionIds\n& suggestedInsertionIds"]:::frontend
+        G{"Same suggestion ID\non both → it's a\nword replacement"}:::frontend
+        H["Build:\ndeletedText = original word\ninsertedText = client's word\nparagraphContext = full sentence"]:::frontend
+        I{"Already processed\nthis suggestion ID?"}:::frontend
+        J["Build editorComment:\nReplace: 'X' with 'Y'"]:::frontend
+    end
+
+    subgraph BACKEND["Backend AI Pipeline"]
+        K["POST /rewrite\neditorComment + paragraphContext"]:::backend
+        L["Full 8-node LangGraph\nworkflow runs"]:::backend
+        M["AI validates:\nDoes this change make sense?\nDoes it preserve meaning?\nIs it stylistically correct?"]:::ai
+        N["Returns recommendation"]:::backend
+    end
+
+    subgraph OUTPUT["Output"]
+        O["Drive API v3:\nPost unanchored comment:\n🤖 AI Suggestion (suggestion validation):\nReplace: 'X' with 'Y'\n[AI recommendation]"]:::suggestion
+        P["Mark suggestion ID\nas processed in\nScript Properties"]:::frontend
+        Q["Log to Google Sheet"]:::storage
+    end
+
+    subgraph HUMAN["Human Decision"]
+        R["Editor reads AI comment"]:::human
+        S{"Agree with\nclient suggestion?"}:::human
+        T["Accept suggestion ✓\nin Google Docs"]:::human
+        U["Reject suggestion ✗\nin Google Docs"]:::human
+    end
+
+    A --> B --> C --> D
+    D --> E --> F --> G --> H --> I
+    I -- "No (new)" --> J --> K --> L --> M --> N --> O --> P --> Q
+    I -- "Yes (skip)" --> SKIP["Skip — no duplicate"]:::skip
+    Q --> R --> S
+    S -- "Yes" --> T
+    S -- "No" --> U
+
+    classDef frontend fill:#1a2744,stroke:#7aa2f7,color:#c0caf5
+    classDef backend fill:#1a2e1a,stroke:#9ece6a,color:#c0caf5
+    classDef ai fill:#2a1a3e,stroke:#bb9af7,color:#c0caf5
+    classDef storage fill:#2e2a1a,stroke:#e0af68,color:#c0caf5
+    classDef human fill:#2e1a1a,stroke:#f7768e,color:#c0caf5
+    classDef suggestion fill:#2e1e0a,stroke:#ff9e64,color:#c0caf5
+    classDef skip fill:#1a1b26,stroke:#565a6e,color:#565a6e
+      </div>
+    </div>
+
+    <!-- TAB 4: Follow-Up Detection -->
+    <div id="followup" class="diagram-section">
+      <div class="mermaid">
+flowchart TD
+    A["Drive API v3:\nFetch comment + all replies"]:::frontend
+    B["analyzeThread_(comment)"]:::frontend
+
+    subgraph WALK["Walk Reply Thread"]
+        C["Build conversationHistory array:\nrole: user | ai\ncontent: reply text"]:::frontend
+        D{"Any reply starts\nwith 🤖 AI prefix?"}:::frontend
+        E["Track lastAiReplyIndex\nand aiReplyCount"]:::frontend
+    end
+
+    subgraph DETECT["Detection Logic"]
+        F{"0 replies?"}:::frontend
+        G{"Replies exist but\nno AI reply?"}:::frontend
+        H{"User replied\nafter last AI reply?"}:::frontend
+    end
+
+    subgraph RESULTS["Thread Analysis Result"]
+        R1["needsProcessing: true\nisFollowUp: false\nlatestUserComment: comment.content\nthreadIndex: 0\n\nFirst-time comment"]:::backend
+        R2["needsProcessing: true\nisFollowUp: true\nlatestUserComment: latest reply\nthreadIndex: aiReplyCount\nconversationHistory: full thread\n\nFollow-up — full context sent"]:::backend
+        R3["needsProcessing: false\n\nLast reply is AI — waiting\nfor user to respond"]:::skip
+    end
+
+    subgraph EXAMPLE["Real Example"]
+        direction LR
+        EX1["User: 'make this simpler'"]:::human
+        EX2["🤖 AI: 'Simplified version...'"]:::ai
+        EX3["User: 'still too formal'"]:::human
+        EX4["Script detects follow-up\nSends full thread history\nto backend as context"]:::backend
+        EX1 --> EX2 --> EX3 --> EX4
+    end
+
+    A --> B --> WALK
+    C --> D
+    D -- "Yes" --> E
+    D -- "No" --> G
+    WALK --> DETECT
+    F -- "Yes" --> R1
+    G -- "Yes (user-only thread)" --> R1
+    H -- "Yes" --> R2
+    H -- "No" --> R3
+
+    classDef frontend fill:#1a2744,stroke:#7aa2f7,color:#c0caf5
+    classDef backend fill:#1a2e1a,stroke:#9ece6a,color:#c0caf5
+    classDef ai fill:#2a1a3e,stroke:#bb9af7,color:#c0caf5
+    classDef storage fill:#2e2a1a,stroke:#e0af68,color:#c0caf5
+    classDef human fill:#2e1a1a,stroke:#f7768e,color:#c0caf5
+    classDef skip fill:#1a1b26,stroke:#565a6e,color:#565a6e
+      </div>
+    </div>
+
+    <!-- TAB 5: Style Learning Loop -->
+    <div id="learning" class="diagram-section">
+      <div class="mermaid">
+flowchart TD
+    subgraph INTERACTION["1. Interaction Happens"]
+        A["User leaves comment\non highlighted text"]:::human
+        B["AI generates suggestion\nvia 8-node pipeline"]:::ai
+        C["Reply posted to Google Doc"]:::frontend
+        D["Auto-logged to Google Sheet"]:::storage
+    end
+
+    subgraph SHEET["2. Google Sheet (Interaction Log)"]
+        E["Columns:\nTimestamp · DocId · DocName\nCommentId · ThreadIndex\nUserComment · OriginalText\nAIResponse · Approval · Synced"]:::storage
+        F["Human reviews each row"]:::human
+        G{"Set Approval column"}:::human
+        H["APPROVED"]:::human
+        I["REJECTED"]:::human
+    end
+
+    subgraph SYNC["3. Sync Approved Styles (Menu Action)"]
+        K["Read all Sheet rows"]:::frontend
+        L{"Check: Approval + Synced?"}:::frontend
+        M["Collect APPROVED + unsynced"]:::frontend
+        N["POST /approve-style"]:::frontend
+    end
+
+    subgraph STORE["4. Backend Stores Example"]
+        O["Embed originalText\n(Gemini embeddings)"]:::ai
+        P["Classify intent from\neditorComment (Gemini)"]:::ai
+        Q[("Insert into style.db:\nid · intent · topic · tone\napproved=true\ninput · output · embedding")]:::storage
+        R["Mark row as Synced = YES"]:::frontend
+    end
+
+    subgraph USE["5. Future Rewrites Get Smarter"]
+        S["New rewrite request arrives"]:::backend
+        T["styleRetrieve node:\nvector similarity search\nin style.db"]:::storage
+        U["Top 3 matching examples\ninjected as few-shot\ninto writer prompt"]:::ai
+        V["AI output matches\nyour approved editorial style"]:::ai
+    end
+
+    A --> B --> C --> D --> E
+    E --> F --> G
+    G -- "Good suggestion" --> H
+    G -- "Bad suggestion" --> I
+    H & I --> K
+    K --> L
+    L -- "APPROVED + unsynced" --> M --> N --> O --> P --> Q --> R
+    L -- "REJECTED + unsynced" --> R
+    Q -. "vectors stored" .-> T
+    S --> T --> U --> V
+
+    classDef frontend fill:#1a2744,stroke:#7aa2f7,color:#c0caf5
+    classDef backend fill:#1a2e1a,stroke:#9ece6a,color:#c0caf5
+    classDef ai fill:#2a1a3e,stroke:#bb9af7,color:#c0caf5
+    classDef storage fill:#2e2a1a,stroke:#e0af68,color:#c0caf5
+    classDef human fill:#2e1a1a,stroke:#f7768e,color:#c0caf5
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Meeting Points -->
+  <div class="meeting-section">
+    <div class="meeting-header">
+      <h2>8 Key Meeting Talking Points</h2>
+      <p>Use these to explain the system to clients, stakeholders, or your team</p>
+    </div>
+    <div class="meeting-points">
+
+      <div class="point">
+        <div class="point-num" style="background:#1a2744;color:#7aa2f7;border:2px solid #7aa2f7;">1</div>
+        <div class="point-body">
+          <div class="tag" style="background:#1a2744;color:#7aa2f7;">Zero Disruption to Workflow</div>
+          <h3>Editors never leave Google Docs</h3>
+          <p>The AI is embedded directly inside Google Docs as a custom menu. Editors leave comments the way they always have — the AI picks them up automatically. No new tools, no new logins, no training required.</p>
+          <ul>
+            <li><strong>How it works:</strong> A custom "AI Blog Editor" menu appears at the top of every Google Doc. One click triggers the entire pipeline.</li>
+            <li><strong>What changes for the editor:</strong> Nothing. They highlight text, leave a comment like "make this punchier", and walk away. The AI handles the rest.</li>
+            <li><strong>Why this matters:</strong> Adoption is instant. No onboarding friction means teams start getting value on day one.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="point">
+        <div class="point-num" style="background:#2e1e0a;color:#ff9e64;border:2px solid #ff9e64;">2</div>
+        <div class="point-body">
+          <div class="tag" style="background:#2e1e0a;color:#ff9e64;">Client Suggestions</div>
+          <h3>Client word changes are automatically validated by AI</h3>
+          <p>When a client switches Google Docs to "Suggesting" mode and changes words, our system detects every tracked change, runs it through the AI pipeline, and posts a validation comment — so your team knows instantly whether to accept or reject the client's edit.</p>
+          <ul>
+            <li><strong>Example:</strong> Client changes "without conscious effort" → "with conscious effort". AI validates: does this change preserve meaning? Is it stylistically correct? It posts its verdict as a comment.</li>
+            <li><strong>What editors see:</strong> A comment appears next to the tracked change saying "🤖 AI Suggestion (suggestion validation): Replace X with Y — [AI analysis]".</li>
+            <li><strong>Human still decides:</strong> The editor reads the AI's verdict and clicks ✓ accept or ✗ reject in Google Docs. The AI cannot force any change.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="point">
+        <div class="point-num" style="background:#2a1a3e;color:#bb9af7;border:2px solid #bb9af7;">3</div>
+        <div class="point-body">
+          <div class="tag" style="background:#2a1a3e;color:#bb9af7;">8-Node AI Pipeline</div>
+          <h3>Every rewrite goes through 8 quality gates before posting</h3>
+          <p>The AI doesn't just rewrite — it analyzes intent, locks critical facts, validates meaning, checks SEO, uses a second independent AI as a judge, and only posts when confidence is high. One automatic retry fires if any check fails.</p>
+          <ul>
+            <li><strong>Safety gate:</strong> Before rewriting, the AI identifies medical facts, brand names, or technical terms that must not change — these are locked and protected throughout the entire pipeline.</li>
+            <li><strong>Independent judge:</strong> A separate AI model (different from the writer) scores the output on meaning, instruction-following, safety, and SEO. This prevents self-validation bias.</li>
+            <li><strong>Retry logic:</strong> If meaning or instruction checks fail, the pipeline automatically runs a "controlled rewrite" to fix only the failed parts — without changing what already passed.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="point">
+        <div class="point-num" style="background:#2e1a1a;color:#f7768e;border:2px solid #f7768e;">4</div>
+        <div class="point-body">
+          <div class="tag" style="background:#2e1a1a;color:#f7768e;">Human in the Loop</div>
+          <h3>AI suggests — humans always make the final call</h3>
+          <p>The AI never modifies document content directly. It always posts as comment replies. Editors read, agree or disagree, and decide. This keeps editorial control 100% with your team while eliminating first-draft grunt work.</p>
+          <ul>
+            <li><strong>What the AI does:</strong> Posts a reply starting with "🤖 AI Suggestion:" inside the existing comment thread. The original comment and document text are untouched.</li>
+            <li><strong>What the editor does:</strong> Reads the suggestion, uses it as-is, modifies it, or ignores it. They then manually edit the document text themselves.</li>
+            <li><strong>Duplicate protection:</strong> The system tracks every comment and suggestion it has already replied to. Running it twice on the same doc never creates spam or double replies.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="point">
+        <div class="point-num" style="background:#2e2a1a;color:#e0af68;border:2px solid #e0af68;">5</div>
+        <div class="point-body">
+          <div class="tag" style="background:#2e2a1a;color:#e0af68;">Style Learning</div>
+          <h3>The AI gets better with every approved suggestion</h3>
+          <p>Every approved suggestion is stored in a local vector database. Future rewrites search this database for similar past examples and inject them as style references. Over time the AI adopts your editorial voice without any manual fine-tuning.</p>
+          <ul>
+            <li><strong>How approval works:</strong> Every AI interaction is logged to a Google Sheet. Editors mark rows as APPROVED or REJECTED. One menu click syncs approved pairs into the style database.</li>
+            <li><strong>How it feeds back in:</strong> On the next rewrite, the system finds the top 3 most similar approved examples using vector similarity and injects them directly into the AI prompt as few-shot examples.</li>
+            <li><strong>What improves over time:</strong> Tone consistency, vocabulary preferences, sentence structure, and topic-specific phrasing — all learned from your own editorial decisions, not generic training data.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="point">
+        <div class="point-num" style="background:#1a2e1a;color:#9ece6a;border:2px solid #9ece6a;">6</div>
+        <div class="point-body">
+          <div class="tag" style="background:#1a2e1a;color:#9ece6a;">Conversation Memory</div>
+          <h3>The AI remembers the full back-and-forth in a comment thread</h3>
+          <p>If an editor says "make it simpler" and the AI responds, then the editor replies "still too formal" — the AI receives the complete conversation history and refines its response. It's not one-shot prompting; it's a real editorial dialogue.</p>
+          <ul>
+            <li><strong>How it detects a follow-up:</strong> The script walks every reply in the comment thread, checks if the last AI reply was followed by a new user message, and if so sends the full thread as context to the backend.</li>
+            <li><strong>What the backend receives:</strong> The complete conversation as an array of user/AI turns — just like a chat session — so the AI understands what's already been tried and what still needs fixing.</li>
+            <li><strong>Why this matters:</strong> Editors can have a multi-turn conversation inside a single comment thread. "Make it shorter" → "now make it warmer in tone" → "add a statistic" — each reply builds on the last.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="point">
+        <div class="point-num" style="background:#0d2020;color:#4db8b8;border:2px solid #4db8b8;">7</div>
+        <div class="point-body">
+          <div class="tag" style="background:#0d2020;color:#4db8b8;">LangChain / LangGraph</div>
+          <h3>The AI pipeline is built on LangGraph — not a single API call</h3>
+          <p>Instead of sending one big prompt and hoping for the best, the backend uses LangGraph to orchestrate 8 specialized nodes as a stateful graph. Each node has one job, passes its result to the next, and the whole workflow can branch, retry, and self-correct automatically.</p>
+          <ul>
+            <li><strong>What LangGraph adds:</strong> A stateful workflow engine where each step — intent analysis, safety check, rewrite, validation, judging — runs as its own isolated node with its own prompt and model. Failures in one node don't crash the whole pipeline.</li>
+            <li><strong>Why not just one prompt:</strong> A single prompt trying to do all 8 jobs produces inconsistent results. LangGraph separates concerns — the writer focuses only on writing, the validator focuses only on checking, the judge focuses only on scoring. Each does one thing well.</li>
+            <li><strong>Parallel validation:</strong> The 3 validation checks (meaning preserved, instruction followed, SEO keywords present) run in parallel as separate graph branches — cutting validation time by 3x compared to running them sequentially.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="point">
+        <div class="point-num" style="background:#1a2744;color:#7aa2f7;border:2px solid #7aa2f7;">8</div>
+        <div class="point-body">
+          <div class="tag" style="background:#1a2744;color:#7aa2f7;">Infrastructure</div>
+          <h3>Runs on free tiers today — production-ready to scale tomorrow</h3>
+          <p>Built on Gemini free tier (15 req/min), Google Apps Script (no hosting fees), and a local Node.js backend exposed via Ngrok. The only cost to scale is upgrading Gemini or moving the backend to a cloud server — the architecture already supports both.</p>
+          <ul>
+            <li><strong>Current stack:</strong> Google Apps Script (free) + Gemini Flash (free tier) + OpenRouter free models as judge + local Node.js + SQLite. Monthly cost: $0.</li>
+            <li><strong>Rate limit handling:</strong> Built-in delays between API calls, exponential backoff on failures, circuit breaker after 3 consecutive errors, and a 6-minute execution time guard to stay within GAS limits.</li>
+            <li><strong>Scale path:</strong> To handle more volume — swap Ngrok for a deployed server (Railway, Render, or VPS), upgrade to Gemini paid tier for higher RPM, and optionally move SQLite to Postgres with pgvector. No code changes required.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#1a1b26',
+        primaryColor: '#24283b',
+        primaryTextColor: '#c0caf5',
+        primaryBorderColor: '#3d4466',
+        lineColor: '#565a6e',
+        secondaryColor: '#1f2033',
+        tertiaryColor: '#2a2e4a',
+        fontFamily: 'Segoe UI, system-ui, sans-serif',
+        fontSize: '14px',
+      },
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true,
+        curve: 'basis',
+        padding: 20,
+        nodeSpacing: 40,
+        rankSpacing: 50,
+      },
+    });
+
+    async function renderAll() {
+      const elements = document.querySelectorAll('.mermaid');
+      for (const el of elements) {
+        const id = 'mermaid-' + Math.random().toString(36).slice(2, 9);
+        const graphDefinition = el.textContent.trim();
+        try {
+          const { svg } = await mermaid.render(id, graphDefinition);
+          el.innerHTML = svg;
+        } catch (e) {
+          console.error('Mermaid render error:', e);
+          el.innerHTML = '<p style="color:#f7768e;padding:16px;">Diagram render error. Check console.</p>';
+        }
+      }
+    }
+
+    function showTab(tabId, event) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.diagram-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (event && event.target) event.target.classList.add('active');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

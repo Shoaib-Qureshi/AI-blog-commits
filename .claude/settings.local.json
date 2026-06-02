@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "WebFetch(domain:openrouter.ai)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vitest run)",
+      "Bash(node -e:*)",
+      "Bash(curl:*)",
+      "Bash(uvx --version)",
+      "Bash(uvx code-review-graph:*)",
+      "mcp__plugin_code-review-graph_code-review-graph__list_graph_stats_tool",
+      "mcp__plugin_code-review-graph_code-review-graph__build_or_update_graph_tool",
+      "WebSearch",
+      "Bash(npm run:*)"
+    ]
+  }
+}
